@@ -1,0 +1,735 @@
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UniAssist - Student Assistant Chatbot</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+    tailwind.config = {
+        theme: {
+            extend: {
+                fontFamily: {
+                    'inter': ['Inter', 'sans-serif'],
+                },
+                colors: {
+                    primary: '#1976D2',
+                    'primary-dark': '#1565C0', 
+                    secondary: '#388E3C',
+                    accent: '#F57C00',
+                    'bg-main': '#FAFAFA',
+                    'surface': '#FFFFFF',
+                    'text-primary': '#212121',
+                    'text-secondary': '#757575'
+                }
+            }
+        }
+    };
+    </script>
+</head>
+<body class="font-inter bg-bg-main text-text-primary">
+    <!-- @COMPONENT: AppLayout [main application layout with sidebar and content area] -->
+    <div class="flex h-screen overflow-hidden">
+        <!-- @COMPONENT: Sidebar [navigation sidebar with menu items] -->
+        <div class="w-64 bg-surface shadow-lg flex flex-col">
+            <!-- Logo Section -->
+            <div class="p-6 border-b border-gray-200">
+                <div class="flex items-center space-x-3">
+                    <div class="w-8 h-8 bg-primary rounded-lg flex items-center justify-center">
+                        <i class="fas fa-graduation-cap text-white text-sm"></i>
+                    </div>
+                    <span class="text-xl font-semibold text-text-primary">UniAssist</span>
+                </div>
+                <p class="text-sm text-text-secondary mt-1">Student Assistant AI</p>
+            </div>
+
+            <!-- Navigation Menu -->
+            <!-- @STATE: selectedMenuItem:string = 'dashboard' -->
+            <nav class="flex-1 p-4 space-y-2">
+                <a href="#" class="flex items-center space-x-3 p-3 rounded-lg bg-primary text-white" data-menu="dashboard">
+                    <i class="fas fa-tachometer-alt w-5"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="#" class="flex items-center space-x-3 p-3 rounded-lg hover:bg-gray-100 text-text-secondary hover:text-text-primary transition-colors" data-menu="subject-suggester">
+                    <i class="fas fa-lightbulb w-5"></i>
+                    <span>Subject Suggestioner</span>
+                </a>
+                <a href="#" class="flex items-center space-x-3 p-3 rounded-lg hover:bg-gray-100 text-text-secondary hover:text-text-primary transition-colors" data-menu="results">
+                    <i class="fas fa-chart-line w-5"></i>
+                    <span>Result Analysis</span>
+                </a>
+                <a href="#" class="flex items-center space-x-3 p-3 rounded-lg hover:bg-gray-100 text-text-secondary hover:text-text-primary transition-colors" data-menu="documents">
+                    <i class="fas fa-file-alt w-5"></i>
+                    <span>Documents & Notices</span>
+                </a>
+                <a href="#" class="flex items-center space-x-3 p-3 rounded-lg hover:bg-gray-100 text-text-secondary hover:text-text-primary transition-colors" data-menu="papers">
+                    <i class="fas fa-archive w-5"></i>
+                    <span>Previous Papers</span>
+                </a>
+                <a href="#" class="flex items-center space-x-3 p-3 rounded-lg hover:bg-gray-100 text-text-secondary hover:text-text-primary transition-colors" data-menu="calendar">
+                    <i class="fas fa-calendar-alt w-5"></i>
+                    <span>Academic Calendar</span>
+                </a>
+                <a href="#" class="flex items-center space-x-3 p-3 rounded-lg hover:bg-gray-100 text-text-secondary hover:text-text-primary transition-colors" data-menu="chat">
+                    <i class="fas fa-comments w-5"></i>
+                    <span>AI Assistant</span>
+                </a>
+            </nav>
+
+            <!-- User Profile Section -->
+            <div class="p-4 border-t border-gray-200">
+                <div class="flex items-center space-x-3">
+                    <div class="w-8 h-8 bg-gray-300 rounded-full flex items-center justify-center">
+                        <i class="fas fa-user text-gray-600 text-sm"></i>
+                    </div>
+                    <div>
+                        <p class="text-sm font-medium" data-bind="user.name" data-mock="true">John Doe</p>
+                        <p class="text-xs text-text-secondary" data-bind="user.rollNumber" data-mock="true">Roll: 21BCE1234</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- @END_COMPONENT: Sidebar -->
+
+        <!-- @COMPONENT: MainContent [main application content area] -->
+        <div class="flex-1 flex flex-col overflow-hidden">
+            <!-- Top Header -->
+            <header class="bg-surface shadow-sm border-b border-gray-200 p-4">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h1 class="text-2xl font-semibold text-text-primary">Dashboard</h1>
+                        <p class="text-text-secondary">Welcome back! Here's your academic overview</p>
+                    </div>
+                    <div class="flex items-center space-x-4">
+                        <!-- Search Bar -->
+                        <div class="relative">
+                            <i class="fas fa-search absolute left-3 top-3 text-text-secondary"></i>
+                            <input type="text" placeholder="Search documents, subjects..." 
+                                   class="pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent w-64" 
+                                   data-implementation="Should trigger global search across all documents and data"/>
+                        </div>
+                        <!-- Notifications -->
+                        <button class="relative p-2 text-text-secondary hover:text-text-primary" data-event="click:showNotifications">
+                            <i class="fas fa-bell"></i>
+                            <span class="absolute -top-1 -right-1 w-3 h-3 bg-accent rounded-full" data-mock="true"></span>
+                        </button>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Main Content Scrollable Area -->
+            <main class="flex-1 overflow-y-auto p-6">
+                <!-- Quick Stats Cards -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                    <!-- @MAP: statsCards.map(card => ( -->
+                    <div class="bg-surface rounded-xl shadow-sm p-6 border border-gray-100">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-text-secondary text-sm font-medium" data-bind="card.label" data-mock="true">Current CGPA</p>
+                                <p class="text-2xl font-semibold text-text-primary mt-1" data-bind="card.value" data-mock="true">8.7</p>
+                                <p class="text-xs text-secondary mt-1" data-bind="card.change" data-mock="true">↑ 0.3 from last sem</p>
+                            </div>
+                            <div class="w-12 h-12 bg-primary/10 rounded-lg flex items-center justify-center">
+                                <i class="fas fa-trophy text-primary"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-surface rounded-xl shadow-sm p-6 border border-gray-100">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-text-secondary text-sm font-medium" data-mock="true">Credits Completed</p>
+                                <p class="text-2xl font-semibold text-text-primary mt-1" data-mock="true">156/180</p>
+                                <p class="text-xs text-secondary mt-1" data-mock="true">87% Complete</p>
+                            </div>
+                            <div class="w-12 h-12 bg-secondary/10 rounded-lg flex items-center justify-center">
+                                <i class="fas fa-graduation-cap text-secondary"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-surface rounded-xl shadow-sm p-6 border border-gray-100">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-text-secondary text-sm font-medium" data-mock="true">Pending Tasks</p>
+                                <p class="text-2xl font-semibold text-text-primary mt-1" data-mock="true">3</p>
+                                <p class="text-xs text-accent mt-1" data-mock="true">Assignment due soon</p>
+                            </div>
+                            <div class="w-12 h-12 bg-accent/10 rounded-lg flex items-center justify-center">
+                                <i class="fas fa-tasks text-accent"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-surface rounded-xl shadow-sm p-6 border border-gray-100">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-text-secondary text-sm font-medium" data-mock="true">Next Exam</p>
+                                <p class="text-2xl font-semibold text-text-primary mt-1" data-mock="true">5 Days</p>
+                                <p class="text-xs text-text-secondary mt-1" data-mock="true">Data Structures</p>
+                            </div>
+                            <div class="w-12 h-12 bg-red-100 rounded-lg flex items-center justify-center">
+                                <i class="fas fa-clock text-red-600"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- @END_MAP )) -->
+                </div>
+
+                <!-- Two Column Layout for Main Content -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                    <!-- Left Column - Subject Suggestioner -->
+                    <div class="lg:col-span-2">
+                        <!-- @COMPONENT: SubjectSuggestioner [main subject recommendation interface] -->
+                        <div class="bg-surface rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+                            <div class="p-6 border-b border-gray-100">
+                                <div class="flex items-center justify-between">
+                                    <div>
+                                        <h2 class="text-xl font-semibold text-text-primary">Subject Suggestioner</h2>
+                                        <p class="text-text-secondary text-sm mt-1">AI-powered recommendations for next semester</p>
+                                    </div>
+                                    <button class="px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary-dark transition-colors text-sm font-medium" 
+                                            data-event="click:generateRecommendations" data-implementation="Should trigger subject analysis algorithm">
+                                        <i class="fas fa-magic mr-2"></i>Get Recommendations
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Analysis Factors Display -->
+                            <div class="p-6">
+                                <h3 class="text-lg font-medium text-text-primary mb-4">Analysis Factors</h3>
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                                    <!-- @MAP: analysisFactors.map(factor => ( -->
+                                    <div class="flex items-center space-x-3 p-3 bg-gray-50 rounded-lg">
+                                        <div class="w-8 h-8 bg-primary/10 rounded-full flex items-center justify-center">
+                                            <i class="fas fa-chart-bar text-primary text-xs"></i>
+                                        </div>
+                                        <div>
+                                            <p class="text-sm font-medium text-text-primary" data-mock="true">Pass Rate Analysis</p>
+                                            <p class="text-xs text-text-secondary" data-mock="true">3-5 years historical data</p>
+                                        </div>
+                                        <div class="ml-auto">
+                                            <span class="w-3 h-3 bg-secondary rounded-full" data-mock="true"></span>
+                                        </div>
+                                    </div>
+
+                                    <div class="flex items-center space-x-3 p-3 bg-gray-50 rounded-lg">
+                                        <div class="w-8 h-8 bg-primary/10 rounded-full flex items-center justify-center">
+                                            <i class="fas fa-user-graduate text-primary text-xs"></i>
+                                        </div>
+                                        <div>
+                                            <p class="text-sm font-medium text-text-primary" data-mock="true">Academic Performance</p>
+                                            <p class="text-xs text-text-secondary" data-mock="true">Your SGPA trends</p>
+                                        </div>
+                                        <div class="ml-auto">
+                                            <span class="w-3 h-3 bg-secondary rounded-full" data-mock="true"></span>
+                                        </div>
+                                    </div>
+
+                                    <div class="flex items-center space-x-3 p-3 bg-gray-50 rounded-lg">
+                                        <div class="w-8 h-8 bg-primary/10 rounded-full flex items-center justify-center">
+                                            <i class="fas fa-briefcase text-primary text-xs"></i>
+                                        </div>
+                                        <div>
+                                            <p class="text-sm font-medium text-text-primary" data-mock="true">Career Alignment</p>
+                                            <p class="text-xs text-text-secondary" data-mock="true">AI/ML specialization</p>
+                                        </div>
+                                        <div class="ml-auto">
+                                            <span class="w-3 h-3 bg-secondary rounded-full" data-mock="true"></span>
+                                        </div>
+                                    </div>
+
+                                    <div class="flex items-center space-x-3 p-3 bg-gray-50 rounded-lg">
+                                        <div class="w-8 h-8 bg-primary/10 rounded-full flex items-center justify-center">
+                                            <i class="fas fa-check-double text-primary text-xs"></i>
+                                        </div>
+                                        <div>
+                                            <p class="text-sm font-medium text-text-primary" data-mock="true">Syllabus Overlap</p>
+                                            <p class="text-xs text-text-secondary" data-mock="true">&lt;70% overlap check</p>
+                                        </div>
+                                        <div class="ml-auto">
+                                            <span class="w-3 h-3 bg-secondary rounded-full" data-mock="true"></span>
+                                        </div>
+                                    </div>
+                                    <!-- @END_MAP )) -->
+                                </div>
+
+                                <!-- Recommended Subjects -->
+                                <h3 class="text-lg font-medium text-text-primary mb-4">Recommended Subjects</h3>
+                                <div class="space-y-3">
+                                    <!-- @MAP: recommendedSubjects.map(subject => ( -->
+                                    <div class="border border-gray-200 rounded-lg p-4 hover:border-primary transition-colors">
+                                        <div class="flex items-start justify-between">
+                                            <div class="flex-1">
+                                                <div class="flex items-center space-x-2 mb-2">
+                                                    <h4 class="font-medium text-text-primary" data-bind="subject.name" data-mock="true">Machine Learning</h4>
+                                                    <span class="px-2 py-1 bg-secondary/10 text-secondary text-xs rounded-full" data-bind="subject.code" data-mock="true">CSE3020</span>
+                                                    <span class="px-2 py-1 bg-green-100 text-green-700 text-xs rounded-full" data-bind="subject.difficulty" data-mock="true">Moderate</span>
+                                                </div>
+                                                <div class="flex items-center space-x-4 text-xs text-text-secondary mb-2">
+                                                    <span data-bind="subject.passRate" data-mock="true"><i class="fas fa-percentage mr-1"></i>82% pass rate</span>
+                                                    <span data-bind="subject.credits" data-mock="true"><i class="fas fa-award mr-1"></i>3 credits</span>
+                                                    <span data-bind="subject.workload" data-mock="true"><i class="fas fa-clock mr-1"></i>Medium workload</span>
+                                                </div>
+                                                <p class="text-sm text-text-secondary" data-bind="subject.reason" data-mock="true">
+                                                    Aligns with your AI/ML career path. Strong performance in prerequisite subjects (Linear Algebra: A, Statistics: B+).
+                                                </p>
+                                            </div>
+                                            <div class="ml-4 text-right">
+                                                <div class="text-lg font-semibold text-primary" data-bind="subject.score" data-mock="true">92</div>
+                                                <div class="text-xs text-text-secondary">Match Score</div>
+                                            </div>
+                                        </div>
+                                        <div class="mt-3 pt-3 border-t border-gray-100 flex items-center justify-between">
+                                            <div class="flex items-center space-x-2 text-xs text-text-secondary">
+                                                <span data-mock="true"><i class="fas fa-users mr-1"></i>127 reviews</span>
+                                                <span data-mock="true"><i class="fas fa-star mr-1 text-yellow-500"></i>4.2/5</span>
+                                            </div>
+                                            <button class="px-3 py-1 text-primary hover:bg-primary/10 rounded text-sm font-medium transition-colors" 
+                                                    data-event="click:viewSubjectDetails" data-implementation="Should show detailed subject information">
+                                                View Details
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    <div class="border border-gray-200 rounded-lg p-4 hover:border-primary transition-colors">
+                                        <div class="flex items-start justify-between">
+                                            <div class="flex-1">
+                                                <div class="flex items-center space-x-2 mb-2">
+                                                    <h4 class="font-medium text-text-primary" data-mock="true">Computer Networks</h4>
+                                                    <span class="px-2 py-1 bg-secondary/10 text-secondary text-xs rounded-full" data-mock="true">CSE3030</span>
+                                                    <span class="px-2 py-1 bg-yellow-100 text-yellow-700 text-xs rounded-full" data-mock="true">Easy</span>
+                                                </div>
+                                                <div class="flex items-center space-x-4 text-xs text-text-secondary mb-2">
+                                                    <span data-mock="true"><i class="fas fa-percentage mr-1"></i>91% pass rate</span>
+                                                    <span data-mock="true"><i class="fas fa-award mr-1"></i>4 credits</span>
+                                                    <span data-mock="true"><i class="fas fa-clock mr-1"></i>Low workload</span>
+                                                </div>
+                                                <p class="text-sm text-text-secondary" data-mock="true">
+                                                    High scoring subject with excellent faculty reviews. Good for GPA improvement while building foundational knowledge.
+                                                </p>
+                                            </div>
+                                            <div class="ml-4 text-right">
+                                                <div class="text-lg font-semibold text-primary" data-mock="true">87</div>
+                                                <div class="text-xs text-text-secondary">Match Score</div>
+                                            </div>
+                                        </div>
+                                        <div class="mt-3 pt-3 border-t border-gray-100 flex items-center justify-between">
+                                            <div class="flex items-center space-x-2 text-xs text-text-secondary">
+                                                <span data-mock="true"><i class="fas fa-users mr-1"></i>89 reviews</span>
+                                                <span data-mock="true"><i class="fas fa-star mr-1 text-yellow-500"></i>4.6/5</span>
+                                            </div>
+                                            <button class="px-3 py-1 text-primary hover:bg-primary/10 rounded text-sm font-medium transition-colors" 
+                                                    data-event="click:viewSubjectDetails">
+                                                View Details
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <!-- @END_MAP )) -->
+                                </div>
+                            </div>
+                        </div>
+                        <!-- @END_COMPONENT: SubjectSuggestioner -->
+
+                        <!-- Result Analysis Section -->
+                        <!-- @COMPONENT: ResultAnalysis [academic performance analysis interface] -->
+                        <div class="bg-surface rounded-xl shadow-sm border border-gray-100 mt-8">
+                            <div class="p-6 border-b border-gray-100">
+                                <div class="flex items-center justify-between">
+                                    <div>
+                                        <h2 class="text-xl font-semibold text-text-primary">Performance Analysis</h2>
+                                        <p class="text-text-secondary text-sm mt-1">Your academic progress and trends</p>
+                                    </div>
+                                    <div class="flex items-center space-x-2">
+                                        <select class="px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary" 
+                                                data-implementation="Should filter data by semester">
+                                            <option data-mock="true">All Semesters</option>
+                                            <option data-mock="true">Semester 7</option>
+                                            <option data-mock="true">Semester 6</option>
+                                        </select>
+                                        <button class="px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary-dark text-sm font-medium transition-colors" 
+                                                data-event="click:exportReport" data-implementation="Should generate PDF report">
+                                            <i class="fas fa-download mr-2"></i>Export
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="p-6">
+                                <!-- CGPA Trend Chart Area -->
+                                <div class="mb-8">
+                                    <h3 class="text-lg font-medium text-text-primary mb-4">CGPA Trend</h3>
+                                    <div class="h-64 bg-gray-50 rounded-lg flex items-center justify-center" data-implementation="Should render Chart.js line chart for CGPA trends">
+                                        <div class="text-center">
+                                            <i class="fas fa-chart-line text-4xl text-gray-400 mb-2"></i>
+                                            <p class="text-text-secondary">CGPA Trend Chart</p>
+                                            <p class="text-xs text-text-secondary mt-1">Interactive chart showing semester-wise CGPA progression</p>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Performance Breakdown -->
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                    <div>
+                                        <h3 class="text-lg font-medium text-text-primary mb-4">Subject Performance</h3>
+                                        <div class="space-y-3">
+                                            <!-- @MAP: subjectPerformance.map(subject => ( -->
+                                            <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                                                <div>
+                                                    <p class="font-medium text-text-primary text-sm" data-bind="subject.name" data-mock="true">Data Structures</p>
+                                                    <p class="text-xs text-text-secondary" data-bind="subject.code" data-mock="true">CSE2020 • Semester 6</p>
+                                                </div>
+                                                <div class="text-right">
+                                                    <p class="font-semibold text-secondary" data-bind="subject.grade" data-mock="true">A</p>
+                                                    <p class="text-xs text-text-secondary" data-bind="subject.marks" data-mock="true">87/100</p>
+                                                </div>
+                                            </div>
+
+                                            <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                                                <div>
+                                                    <p class="font-medium text-text-primary text-sm" data-mock="true">Database Management</p>
+                                                    <p class="text-xs text-text-secondary" data-mock="true">CSE2030 • Semester 6</p>
+                                                </div>
+                                                <div class="text-right">
+                                                    <p class="font-semibold text-secondary" data-mock="true">A-</p>
+                                                    <p class="text-xs text-text-secondary" data-mock="true">82/100</p>
+                                                </div>
+                                            </div>
+
+                                            <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                                                <div>
+                                                    <p class="font-medium text-text-primary text-sm" data-mock="true">Operating Systems</p>
+                                                    <p class="text-xs text-text-secondary" data-mock="true">CSE2040 • Semester 6</p>
+                                                </div>
+                                                <div class="text-right">
+                                                    <p class="font-semibold text-yellow-600" data-mock="true">B+</p>
+                                                    <p class="text-xs text-text-secondary" data-mock="true">76/100</p>
+                                                </div>
+                                            </div>
+                                            <!-- @END_MAP )) -->
+                                        </div>
+                                    </div>
+
+                                    <div>
+                                        <h3 class="text-lg font-medium text-text-primary mb-4">Strengths & Areas to Improve</h3>
+                                        <div class="space-y-4">
+                                            <div>
+                                                <h4 class="text-sm font-medium text-secondary mb-2"><i class="fas fa-thumbs-up mr-2"></i>Strong Areas</h4>
+                                                <div class="space-y-2">
+                                                    <div class="flex items-center space-x-2" data-mock="true">
+                                                        <div class="w-2 h-2 bg-secondary rounded-full"></div>
+                                                        <span class="text-sm text-text-secondary">Programming & Logic</span>
+                                                    </div>
+                                                    <div class="flex items-center space-x-2" data-mock="true">
+                                                        <div class="w-2 h-2 bg-secondary rounded-full"></div>
+                                                        <span class="text-sm text-text-secondary">Mathematics & Statistics</span>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                            <div>
+                                                <h4 class="text-sm font-medium text-accent mb-2"><i class="fas fa-exclamation-triangle mr-2"></i>Focus Areas</h4>
+                                                <div class="space-y-2">
+                                                    <div class="flex items-center space-x-2" data-mock="true">
+                                                        <div class="w-2 h-2 bg-accent rounded-full"></div>
+                                                        <span class="text-sm text-text-secondary">System Design Concepts</span>
+                                                    </div>
+                                                    <div class="flex items-center space-x-2" data-mock="true">
+                                                        <div class="w-2 h-2 bg-accent rounded-full"></div>
+                                                        <span class="text-sm text-text-secondary">Theoretical Computer Science</span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- @END_COMPONENT: ResultAnalysis -->
+                    </div>
+
+                    <!-- Right Column - Quick Actions & Updates -->
+                    <div class="space-y-8">
+                        <!-- AI Chat Interface -->
+                        <!-- @COMPONENT: ChatInterface [conversational AI assistant interface] -->
+                        <div class="bg-surface rounded-xl shadow-sm border border-gray-100">
+                            <div class="p-4 border-b border-gray-100">
+                                <div class="flex items-center space-x-2">
+                                    <div class="w-8 h-8 bg-primary/10 rounded-full flex items-center justify-center">
+                                        <i class="fas fa-robot text-primary text-sm"></i>
+                                    </div>
+                                    <div>
+                                        <h3 class="font-medium text-text-primary">AI Assistant</h3>
+                                        <p class="text-xs text-text-secondary">Ask anything about academics</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Chat Messages -->
+                            <div class="h-64 overflow-y-auto p-4 space-y-3" data-implementation="Should implement real-time chat messaging">
+                                <!-- @MAP: chatMessages.map(message => ( -->
+                                <div class="flex space-x-2" data-bind="message.type === 'user' ? 'justify-end' : 'justify-start'" data-mock="true">
+                                    <div class="bg-gray-100 rounded-lg p-3 max-w-xs">
+                                        <p class="text-sm text-text-primary" data-bind="message.content" data-mock="true">What subjects should I take next semester for AI specialization?</p>
+                                        <p class="text-xs text-text-secondary mt-1" data-bind="message.timestamp" data-mock="true">2 min ago</p>
+                                    </div>
+                                </div>
+
+                                <div class="flex space-x-2" data-mock="true">
+                                    <div class="w-6 h-6 bg-primary/10 rounded-full flex items-center justify-center flex-shrink-0 mt-1">
+                                        <i class="fas fa-robot text-primary text-xs"></i>
+                                    </div>
+                                    <div class="bg-primary/10 rounded-lg p-3 max-w-xs">
+                                        <p class="text-sm text-text-primary" data-mock="true">Based on your performance and AI career goal, I recommend Machine Learning (CSE3020) and Computer Vision (CSE3040). Both align well with your strong math background!</p>
+                                        <p class="text-xs text-text-secondary mt-1" data-mock="true">Just now</p>
+                                    </div>
+                                </div>
+                                <!-- @END_MAP )) -->
+                            </div>
+
+                            <!-- Chat Input -->
+                            <div class="p-4 border-t border-gray-100">
+                                <div class="flex space-x-2">
+                                    <input type="text" placeholder="Ask me anything..." 
+                                           class="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent text-sm" 
+                                           data-event="keyup:handleChatInput" data-implementation="Should handle natural language queries"/>
+                                    <button class="px-3 py-2 bg-primary text-white rounded-lg hover:bg-primary-dark transition-colors" 
+                                            data-event="click:sendMessage" data-implementation="Should process and send chat message">
+                                        <i class="fas fa-paper-plane text-sm"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- @END_COMPONENT: ChatInterface -->
+
+                        <!-- Recent Notifications -->
+                        <!-- @COMPONENT: NotificationFeed [recent updates and alerts] -->
+                        <div class="bg-surface rounded-xl shadow-sm border border-gray-100">
+                            <div class="p-4 border-b border-gray-100">
+                                <div class="flex items-center justify-between">
+                                    <h3 class="font-medium text-text-primary">Recent Updates</h3>
+                                    <button class="text-primary text-sm hover:underline" data-event="click:viewAllNotifications">View All</button>
+                                </div>
+                            </div>
+
+                            <div class="p-4 space-y-3">
+                                <!-- @MAP: notifications.map(notification => ( -->
+                                <div class="flex items-start space-x-3 p-2 hover:bg-gray-50 rounded-lg transition-colors">
+                                    <div class="w-8 h-8 bg-accent/10 rounded-full flex items-center justify-center flex-shrink-0">
+                                        <i class="fas fa-bell text-accent text-xs" data-bind="notification.icon" data-mock="true"></i>
+                                    </div>
+                                    <div class="flex-1 min-w-0">
+                                        <p class="text-sm font-medium text-text-primary" data-bind="notification.title" data-mock="true">New Assignment Posted</p>
+                                        <p class="text-xs text-text-secondary" data-bind="notification.description" data-mock="true">Database Management Lab Assignment 3 due next Friday</p>
+                                        <p class="text-xs text-text-secondary mt-1" data-bind="notification.time" data-mock="true">2 hours ago</p>
+                                    </div>
+                                </div>
+
+                                <div class="flex items-start space-x-3 p-2 hover:bg-gray-50 rounded-lg transition-colors">
+                                    <div class="w-8 h-8 bg-secondary/10 rounded-full flex items-center justify-center flex-shrink-0">
+                                        <i class="fas fa-file-alt text-secondary text-xs" data-mock="true"></i>
+                                    </div>
+                                    <div class="flex-1 min-w-0">
+                                        <p class="text-sm font-medium text-text-primary" data-mock="true">Exam Schedule Released</p>
+                                        <p class="text-xs text-text-secondary" data-mock="true">Mid-semester exam timetable is now available</p>
+                                        <p class="text-xs text-text-secondary mt-1" data-mock="true">5 hours ago</p>
+                                    </div>
+                                </div>
+
+                                <div class="flex items-start space-x-3 p-2 hover:bg-gray-50 rounded-lg transition-colors">
+                                    <div class="w-8 h-8 bg-primary/10 rounded-full flex items-center justify-center flex-shrink-0">
+                                        <i class="fas fa-calendar text-primary text-xs" data-mock="true"></i>
+                                    </div>
+                                    <div class="flex-1 min-w-0">
+                                        <p class="text-sm font-medium text-text-primary" data-mock="true">Tech Fest Registration</p>
+                                        <p class="text-xs text-text-secondary" data-mock="true">Innovate 2024 registration starts tomorrow</p>
+                                        <p class="text-xs text-text-secondary mt-1" data-mock="true">1 day ago</p>
+                                    </div>
+                                </div>
+                                <!-- @END_MAP )) -->
+                            </div>
+                        </div>
+                        <!-- @END_COMPONENT: NotificationFeed -->
+
+                        <!-- Quick Actions -->
+                        <!-- @COMPONENT: QuickActions [frequently used action buttons] -->
+                        <div class="bg-surface rounded-xl shadow-sm border border-gray-100">
+                            <div class="p-4 border-b border-gray-100">
+                                <h3 class="font-medium text-text-primary">Quick Actions</h3>
+                            </div>
+
+                            <div class="p-4 space-y-2">
+                                <!-- @MAP: quickActions.map(action => ( -->
+                                <button class="w-full flex items-center space-x-3 p-3 hover:bg-gray-50 rounded-lg transition-colors text-left" 
+                                        data-event="click:executeQuickAction" data-implementation="Should trigger specific action workflow">
+                                    <div class="w-8 h-8 bg-primary/10 rounded-lg flex items-center justify-center">
+                                        <i class="fas fa-search text-primary text-sm" data-bind="action.icon" data-mock="true"></i>
+                                    </div>
+                                    <div>
+                                        <p class="text-sm font-medium text-text-primary" data-bind="action.title" data-mock="true">Search Previous Papers</p>
+                                        <p class="text-xs text-text-secondary" data-bind="action.description" data-mock="true">Find past exam papers</p>
+                                    </div>
+                                </button>
+
+                                <button class="w-full flex items-center space-x-3 p-3 hover:bg-gray-50 rounded-lg transition-colors text-left" 
+                                        data-event="click:executeQuickAction">
+                                    <div class="w-8 h-8 bg-secondary/10 rounded-lg flex items-center justify-center">
+                                        <i class="fas fa-download text-secondary text-sm" data-mock="true"></i>
+                                    </div>
+                                    <div>
+                                        <p class="text-sm font-medium text-text-primary" data-mock="true">Download Result</p>
+                                        <p class="text-xs text-text-secondary" data-mock="true">Get latest marksheet</p>
+                                    </div>
+                                </button>
+
+                                <button class="w-full flex items-center space-x-3 p-3 hover:bg-gray-50 rounded-lg transition-colors text-left" 
+                                        data-event="click:executeQuickAction">
+                                    <div class="w-8 h-8 bg-accent/10 rounded-lg flex items-center justify-center">
+                                        <i class="fas fa-calendar-plus text-accent text-sm" data-mock="true"></i>
+                                    </div>
+                                    <div>
+                                        <p class="text-sm font-medium text-text-primary" data-mock="true">Check Calendar</p>
+                                        <p class="text-xs text-text-secondary" data-mock="true">Upcoming events & holidays</p>
+                                    </div>
+                                </button>
+                                <!-- @END_MAP )) -->
+                            </div>
+                        </div>
+                        <!-- @END_COMPONENT: QuickActions -->
+                    </div>
+                </div>
+            </main>
+        </div>
+        <!-- @END_COMPONENT: MainContent -->
+    </div>
+    <!-- @END_COMPONENT: AppLayout -->
+
+    <!-- @FUNCTIONALITY: This interface should implement comprehensive university management features including real-time data synchronization, AI-powered recommendations, and automated portal scraping -->
+
+    <script>
+        // TODO: Implement business logic, API calls, and state management
+        
+        (function() {
+            // Initialize application state
+            const AppState = {
+                currentUser: null,
+                selectedMenuItem: 'dashboard',
+                notifications: [],
+                chatMessages: [],
+                loading: false
+            };
+
+            // Menu navigation handler
+            function handleNavigation() {
+                const menuItems = document.querySelectorAll('[data-menu]');
+                menuItems.forEach(item => {
+                    item.addEventListener('click', function(e) {
+                        e.preventDefault();
+                        
+                        // Update active state
+                        menuItems.forEach(mi => mi.classList.remove('bg-primary', 'text-white'));
+                        menuItems.forEach(mi => mi.classList.add('text-text-secondary', 'hover:text-text-primary'));
+                        
+                        this.classList.add('bg-primary', 'text-white');
+                        this.classList.remove('text-text-secondary', 'hover:text-text-primary');
+                        
+                        AppState.selectedMenuItem = this.dataset.menu;
+                        // TODO: Implement view switching logic
+                    });
+                });
+            }
+
+            // Search functionality handler
+            function initializeSearch() {
+                const searchInput = document.querySelector('input[type="text"]');
+                if (searchInput) {
+                    searchInput.addEventListener('input', function(e) {
+                        const query = e.target.value;
+                        // TODO: Implement global search across documents, subjects, and notifications
+                        console.log('Search query:', query);
+                    });
+                }
+            }
+
+            // Chat interface handler
+            function initializeChat() {
+                const chatInput = document.querySelector('input[placeholder="Ask me anything..."]');
+                const sendButton = document.querySelector('[data-event="click:sendMessage"]');
+                
+                function sendMessage() {
+                    if (chatInput && chatInput.value.trim()) {
+                        const message = chatInput.value.trim();
+                        // TODO: Process message through NLP pipeline and generate AI response
+                        console.log('Sending message:', message);
+                        chatInput.value = '';
+                    }
+                }
+
+                if (sendButton) {
+                    sendButton.addEventListener('click', sendMessage);
+                }
+
+                if (chatInput) {
+                    chatInput.addEventListener('keypress', function(e) {
+                        if (e.key === 'Enter') {
+                            sendMessage();
+                        }
+                    });
+                }
+            }
+
+            // Subject recommendation handler
+            function initializeSubjectSuggester() {
+                const generateBtn = document.querySelector('[data-event="click:generateRecommendations"]');
+                if (generateBtn) {
+                    generateBtn.addEventListener('click', function() {
+                        // TODO: Trigger subject analysis algorithm with 8-factor analysis
+                        console.log('Generating subject recommendations...');
+                        this.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Analyzing...';
+                        
+                        // Simulate processing time
+                        setTimeout(() => {
+                            this.innerHTML = '<i class="fas fa-magic mr-2"></i>Get Recommendations';
+                        }, 2000);
+                    });
+                }
+            }
+
+            // Quick actions handler
+            function initializeQuickActions() {
+                const quickActionBtns = document.querySelectorAll('[data-event="click:executeQuickAction"]');
+                quickActionBtns.forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        // TODO: Implement specific quick action workflows
+                        console.log('Executing quick action:', this.querySelector('p').textContent);
+                    });
+                });
+            }
+
+            // Performance analytics handler
+            function initializeAnalytics() {
+                // TODO: Initialize Chart.js for CGPA trends and performance visualization
+                console.log('Analytics components initialized');
+            }
+
+            // Initialize all components
+            function init() {
+                handleNavigation();
+                initializeSearch();
+                initializeChat();
+                initializeSubjectSuggester();
+                initializeQuickActions();
+                initializeAnalytics();
+                
+                console.log('UniAssist application initialized successfully');
+            }
+
+            // Start the application
+            document.addEventListener('DOMContentLoaded', init);
+        })();
+    </script>
+</body>
+</html>
